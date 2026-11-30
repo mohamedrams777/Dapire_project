@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAPIRE Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain, trustworthy — a tool a farmer can use with one hand on a phone.
+   IDEA: a village market notice board that connects the field straight to the factory gate.
+   PICTURE: farm-to-factory landscape on the intro; on screens, the working app itself.
+   COLOUR and TYPE: field green leads, harvest orange marks the buyer side; Poppins + Inter.
+   LAYOUT: role choice → details form → sidebar app; sidebar becomes a drawer under 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6ef,#0e140f);--card:light-dark(#ffffff,#162019);--ink:light-dark(#15231a,#e4eee5);
+--mut:light-dark(#5a6b5e,#9cad9f);--line:light-dark(#e0e8dc,#26332a);--g:light-dark(#1d7536,#4cc274);
+--gd:light-dark(#145a28,#7fd89c);--g2:light-dark(#e6f2e3,#1a2e20);--acc:light-dark(#d97a12,#f2a447);
+--acc2:light-dark(#fdf0e0,#33250f);--red:light-dark(#c8382f,#ff7b70);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:var(--g);color:var(--on);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn.o{background:transparent;border-color:var(--g);color:var(--g)}
+.btn.acc{background:var(--acc)}.btn.s{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}.btn.ghost{background:var(--g2);color:var(--gd)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.nav a:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.req::after{content:" *";color:var(--red)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}.price{font-family:Poppins;font-weight:700;font-size:20px;white-space:nowrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--g2);color:var(--gd);font-weight:600;white-space:nowrap}
+.tag.a{background:var(--acc2);color:var(--acc)}.tag.r{background:light-dark(#fde8e6,#3a1714);color:var(--red)}
+.chip{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip.on{background:var(--g);color:var(--on);border-color:var(--g)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* intro */
+.intro{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Poppins;font-weight:700;font-size:22px;color:var(--gd)}
+.logo small{display:block;font:500 12px Inter;color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:8px max(5vw,16px) 32px;max-width:1240px;margin:0 auto;width:100%}
+.scene{width:100%;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px -24px #0b3d1a80}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.role{text-align:left;padding:20px;border-radius:18px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:grid;gap:8px}
+.role:hover,.role:focus-visible{border-color:var(--g);outline:none}.role.b:hover,.role.b:focus-visible{border-color:var(--acc)}
+.role .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--g);color:#fff}.role.b .ic{background:var(--acc)}
+.role b{font-family:Poppins;font-size:20px}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 32px;padding:18px;background:var(--g);color:#eaf6ec;font-size:14px}
+.trust span{display:flex;gap:8px;align-items:center}
+/* register */
+.reg{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+.steps{display:flex;gap:8px;margin:12px 0 20px}.steps i{height:6px;flex:1;border-radius:9px;background:var(--line)}.steps i.on{background:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* app */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;cursor:pointer}
+.nav a:hover{background:var(--g2)}.nav a.on{background:var(--g);color:#fff}
+.buyer .nav a.on{background:var(--acc)}
+.nav .n{margin-left:auto;background:var(--red);color:#fff;font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
+.main{padding:0 clamp(14px,2.4vw,28px) 40px}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.search{flex:1;position:relative;max-width:560px}.search svg{position:absolute;left:12px;top:12px;color:var(--mut)}.search input{padding-left:40px;background:var(--card);border-radius:99px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative}
+.iconbtn .dot{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;display:grid;place-items:center}
+.me{display:flex;align-items:center;gap:10px}.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Poppins}
+.buyer .av{background:var(--acc)}
+.menu{display:none}
+.banner{border-radius:20px;padding:clamp(20px,3vw,32px);color:#fff;background:linear-gradient(120deg,#145a28,#2e8f47 60%,#7cbf4a);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:16px;overflow:hidden}
+.buyer .banner{background:linear-gradient(120deg,#7a3f05,#c66d10 55%,#e9a83f)}
+.banner p{margin:6px 0 0;opacity:.9}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44vw),1fr));gap:14px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.prod .art{aspect-ratio:16/10}.prod .bd{padding:12px;display:grid;gap:6px;flex:1}
+.ind{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ind:first-of-type{border-top:0}
+.fac{width:56px;height:56px;border-radius:14px;background:var(--acc2);display:grid;place-items:center;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.up{color:var(--g)}.dn{color:var(--red)}
+.hb{display:grid;grid-template-columns:70px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.hb div{height:22px;border-radius:6px;background:var(--g2)}.hb div i{display:block;height:100%;border-radius:6px;background:var(--g)}
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.track div{text-align:center;font-size:12px;color:var(--mut)}.track div b{display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:6px}
+.track div.on{color:var(--ink);font-weight:600}.track div.on b{background:var(--g)}
+.dev{display:grid;gap:10px}.sw{width:48px;height:28px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:var(--g)}.sw.on::after{left:23px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--g2);border-radius:12px;padding:10px;font-size:14px}.kv b{display:block;font-family:Poppins;font-size:17px}
+.msgs{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:460px;padding:0;overflow:hidden}
+.th{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}.th.on{background:var(--g2)}
+.chat{display:flex;flex-direction:column;border-left:1px solid var(--line)}.log{flex:1;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:420px}
+.bub{max-width:75%;padding:8px 12px;border-radius:14px;background:var(--g2)}.bub.me{align-self:flex-end;background:var(--g);color:#fff}
+.stat{display:grid;gap:2px}.stat b{font-family:Poppins;font-size:clamp(22px,3vw,28px)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:50}.modal.on{display:grid}
+.modal .card{width:min(640px,100%);max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;transition:transform .25s;z-index:60;max-width:90vw}
+.toast.on{transform:translateX(-50%)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:1100px){.lay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;z-index:40;width:260px;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none;box-shadow:0 0 40px #0005}.menu{display:grid}.hero{grid-template-columns:minmax(0,1fr)}.banner{grid-template-columns:minmax(0,1fr)}.banner svg{display:none}.me span{display:none}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}.roles{grid-template-columns:1fr}.msgs{grid-template-columns:minmax(0,1fr)}.chat{border-left:0;border-top:1px solid var(--line)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="root"></div>
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const P={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",factory:"M3 21V10l6 4V10l6 4V6l6 3v12zM3 21h18",box:"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8",rupee:"M6 4h12M6 9h12M6 4h3a5 5 0 0 1 0 10H6l9 7",chart:"M3 3v18h18M7 15l4-4 3 3 5-6",tractor:"M3 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M15 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0M5 14V8h6l2 6M11 8V5M13 14h6v-4h-6",chat:"M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z",user:"M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0",cart:"M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6M9 21h.01M18 21h.01",truck:"M1 4h14v12H1zM15 9h4l3 3v4h-7M5 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01",gavel:"M14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10M16 16l6-6M8 8l6-6M9 7l8 8",logout:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",plus:"M12 5v14M5 12h14",leaf:"M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10 0 9-4 16-10 16zM4 21c3-6 7-9 11-11",swap:"M7 16V4L3 8M17 8v12l4-4",check:"M20 6L9 17l-5-5",x:"M18 6L6 18M6 6l12 12",menu:"M3 6h18M3 12h18M3 18h18",shield:"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",hand:"M7 11l5-5 5 5M12 6v14"};
+const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}><path d="${P[n]}"/></svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const CROPS={Tomato:['#e0412f','#fbe1dc','round'],'Paddy (Rice)':['#c89b2c','#f7efd6','grain'],'Red Onion':['#8e3a76','#f3e1ee','round'],'Green Chilli':['#3c9a33','#e2f3de','long'],Maize:['#e5b022','#fbf2d4','cob'],Wheat:['#c9862b','#f8ead6','grain'],Turmeric:['#e08a12','#fcebd2','long'],Banana:['#d8c31f','#f8f4d2','long'],Groundnut:['#a7743e','#f2e6d8','round'],Coconut:['#7a5531','#ede2d6','round']};
+const art=c=>{const[k,bg,s]=CROPS[c]||['#3c9a33','#e2f3de','round'];let sh='';
+if(s=='round')sh=[[70,62,22],[100,56,26],[128,64,21],[88,82,20],[115,84,22]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${k}"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/4}" fill="#fff" opacity=".35"/>`).join('');
+else if(s=='grain')sh=[60,80,100,120,140].map((x,i)=>`<path d="M${x} 110 Q${x+4} 70 ${x+10} 30" stroke="${k}" stroke-width="3" fill="none"/>`+[0,1,2,3].map(j=>`<ellipse cx="${x+4+j*1.6}" cy="${40+j*16}" rx="5" ry="9" fill="${k}" transform="rotate(${i%2?20:-20} ${x+4+j*1.6} ${40+j*16})"/>`).join('')).join('');
+else if(s=='cob')sh=[70,100,130].map(x=>`<ellipse cx="${x}" cy="62" rx="15" ry="38" fill="${k}"/><path d="M${x-10} 40h20M${x-12} 55h24M${x-12} 70h24M${x-10} 85h20" stroke="#fff" opacity=".4"/><path d="M${x-15} 70 Q${x-30} 100 ${x} 110 Q${x+30} 100 ${x+15} 70" fill="#6aa83a"/>`).join('');
+else sh=[60,85,110,135].map((x,i)=>`<path d="M${x} 30 Q${x+25} 60 ${x+8} 105" stroke="${k}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M${x-2} 30 l-6 -10" stroke="#2f7a2a" stroke-width="4" stroke-linecap="round"/>`).join('');
+return `<svg class="art" viewBox="0 0 200 125" width="100%" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(c)}"><rect width="200" height="125" fill="${bg}"/><ellipse cx="100" cy="112" rx="80" ry="8" fill="#0002"/>${sh}</svg>`};
+
+const FARMERS={f1:['Muthu Kumar','Madurai, TN',4.6],f2:['Selvi R.','Dindigul, TN',4.8],f3:['Arjun P.','Ramanathapuram, TN',4.4],f4:['Lakshmi S.','Sivagangai, TN',4.7],f5:['Ravi Gowda','Hosur, TN',4.5]};
+function seed(){return{role:null,view:'home',profiles:{},
+listings:[
+{id:'l1',crop:'Tomato',qty:800,price:20,grade:'A',fid:'f1',date:'2026-11-27',notes:'Hybrid, hand-picked'},
+{id:'l2',crop:'Paddy (Rice)',qty:5000,price:24,grade:'A',fid:'f2',date:'2026-11-26',notes:'Ponni variety, sun-dried'},
+{id:'l3',crop:'Red Onion',qty:1500,price:28,grade:'B',fid:'f3',date:'2026-11-28',notes:''},
+{id:'l4',crop:'Green Chilli',qty:400,price:40,grade:'A',fid:'f4',date:'2026-11-29',notes:'G4 variety'},
+{id:'l5',crop:'Maize',qty:3000,price:23,grade:'A',fid:'f5',date:'2026-11-25',notes:'Moisture below 14%'},
+{id:'l6',crop:'Turmeric',qty:600,price:105,grade:'A',fid:'f1',date:'2026-11-24',notes:'Erode finger turmeric'},
+{id:'m1',crop:'Banana',qty:1200,price:18,grade:'A',fid:'me',date:'2026-11-28',notes:'Nendran, ripening in 4 days'},
+{id:'m2',crop:'Groundnut',qty:900,price:64,grade:'B',fid:'me',date:'2026-11-22',notes:'Shelled'}],
+tenders:[
+{id:'t1',org:'Sri Venkateswara Agro Industries',type:'Large-scale industry',place:'Tiruchirappalli, TN',crop:'Paddy (Rice)',price:28.5,qty:20000,last:'2026-12-08',rating:4.7},
+{id:'t2',org:'Green Foods Processing Ltd.',type:'Company',place:'Madurai, TN',crop:'Maize',price:26.75,qty:15000,last:'2026-12-10',rating:4.5},
+{id:'t3',org:'AgriHarvest Industries',type:'Large-scale industry',place:'Coimbatore, TN',crop:'Wheat',price:27.2,qty:10000,last:'2026-12-12',rating:4.6},
+{id:'t4',org:'Kaveri Spice Mills',type:'Small-scale industry',place:'Erode, TN',crop:'Turmeric',price:112,qty:2000,last:'2026-12-06',rating:4.8},
+{id:'t5',org:'Fresh Basket Retail',type:'Company',place:'Chennai, TN',crop:'Tomato',price:22,qty:3000,last:'2026-12-04',rating:4.3},
+{id:'t6',org:'Annam Oil Mills',type:'Small-scale industry',place:'Salem, TN',crop:'Groundnut',price:68,qty:5000,last:'2026-12-15',rating:4.4},
+{id:'t7',org:'Tamil Banana Exports',type:'Exporter',place:'Theni, TN',crop:'Banana',price:21,qty:8000,last:'2026-12-09',rating:4.6}],
+market:{'Paddy (Rice)':[26.1,26.4,26.9,27.2,27.6,27.9,28.2],Maize:[26.9,26.6,26.4,26.2,26.0,26.1,25.8],Wheat:[25.9,26.0,26.1,26.3,26.2,26.4,26.5],Tomato:[16,18,17,19,21,20,22],Turmeric:[98,101,104,103,107,110,112],Groundnut:[62,63,63,65,66,67,68],Banana:[17,17,18,19,19,20,21],'Red Onion':[30,31,29,28,27,28,27]},
+orders:[
+{id:'OD1041',crop:'Banana',qty:500,price:19,buyer:'Tamil Banana Exports',fid:'me',st:2,date:'2026-11-26',pay:'UPI'},
+{id:'OD1037',crop:'Groundnut',qty:300,price:66,buyer:'Annam Oil Mills',fid:'me',st:4,date:'2026-11-18',pay:'Bank transfer'},
+{id:'OD1029',crop:'Groundnut',qty:400,price:63,buyer:'Annam Oil Mills',fid:'me',st:4,date:'2026-10-30',pay:'Bank transfer'},
+{id:'OD1020',crop:'Banana',qty:700,price:17,buyer:'Fresh Basket Retail',fid:'me',st:4,date:'2026-10-12',pay:'UPI'},
+{id:'OD1011',crop:'Banana',qty:900,price:16.5,buyer:'Tamil Banana Exports',fid:'me',st:4,date:'2026-09-20',pay:'UPI'}],
+bids:[{id:'b1',lid:'m1',org:'Tamil Banana Exports',price:20.5,qty:1000,st:'open'},{id:'b2',lid:'m2',org:'Annam Oil Mills',price:66,qty:900,st:'open'},{id:'b3',lid:'m1',org:'Fresh Basket Retail',price:19,qty:400,st:'open'}],
+devices:[{id:'d1',name:'Smart Irrigation Pump',type:'Water pump',on:true,data:{'Soil moisture':'38 %','Water flow':'25 L/min'}},{id:'d2',name:'Mahindra 575 Tractor',type:'Tractor',on:false,data:{'Hours run':'1,240 h','Fuel':'62 %'}},{id:'d3',name:'Soil Sensor Node A',type:'Soil sensor',on:true,data:{'Battery':'85 %','NPK level':'Level 3'}},{id:'d4',name:'Weather Station',type:'Weather station',on:true,data:{'Temperature':'32 °C','Humidity':'65 %'}}],
+logs:[{d:'d1',date:'2026-11-29',k:'Water used',v:'1,500 L',n:'Zone 3 watered'},{d:'d2',date:'2026-11-28',k:'Hours run',v:'6 h',n:'Ploughing east field'},{d:'d3',date:'2026-11-28',k:'Soil pH',v:'6.8',n:''}],
+threads:{farmer:[{id:'c1',w:'Tamil Banana Exports',m:[['t','Can you supply 1,000 kg Nendran next week?'],['m','Yes, harvest is on Friday.'],['t','Great — I have placed a bid at ₹20.5/kg.']]},{id:'c2',w:'Annam Oil Mills',m:[['t','Payment for OD1037 has been sent to your bank.']]}],buyer:[{id:'c3',w:'Muthu Kumar (Madurai)',m:[['t','Tomatoes are ready for pickup from Thursday.']]}]},
+notes:{farmer:['New bid ₹20.5/kg on your Banana','Kaveri Spice Mills posted a Turmeric tender','Payment received for OD1037'],buyer:['Selvi R. listed 5,000 kg Paddy','Price drop: Maize ₹25.8/kg']},
+cart:[]}}
+let S;try{S=JSON.parse(localStorage.getItem('dapire'))}catch(e){}
+if(!S||!S.listings)S=seed();
+const save=()=>{try{localStorage.setItem('dapire',JSON.stringify(S))}catch(e){}};
+const R=document.getElementById('root'),M=document.getElementById('modal'),MB=document.getElementById('mbody');
+let filt={crop:'All',sort:'high',q:''},cmp=[],regRole=null,curThread=null;
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
+const modal=h=>{MB.innerHTML=h+'<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn o s" data-a="close">Close</button></div>';M.classList.add('on')};
+const fname=id=>id=='me'?(S.profiles.farmer?.name||'You'):FARMERS[id]?.[0];
+const fplace=id=>id=='me'?(S.profiles.farmer?.district||'')+', '+(S.profiles.farmer?.state||''):FARMERS[id]?.[1];
+const STAT=['Placed','Accepted','Packed','In transit','Delivered'];
+const LOGO=`<svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="23" fill="var(--g2)"/><path d="M6 32q18-10 36 0v6H6z" fill="var(--g)"/><path d="M6 36q18-7 36 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/><path d="M24 30V14M24 20q-8-2-9-9 8 1 9 9M24 18q7-2 9-9-8 0-9 9" fill="var(--g)" stroke="var(--g)" stroke-width="1.5"/></svg>`;
+
+const SCENE=`<svg class="scene" viewBox="0 0 640 440" role="img" aria-label="Farm field connected by a road directly to a factory">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f5"/><stop offset="1" stop-color="#eef7e8"/></linearGradient><linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cbf4a"/><stop offset="1" stop-color="#2f8a3a"/></linearGradient><linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9a3f"/><stop offset="1" stop-color="#1b6a2c"/></linearGradient></defs>
+<rect width="640" height="440" fill="url(#sky)"/><circle cx="520" cy="80" r="40" fill="#ffd56b"/><circle cx="520" cy="80" r="60" fill="#ffd56b" opacity=".25"/>
+<path d="M0 220 Q160 170 320 210 T640 190 V440 H0z" fill="#9fd27a"/>
+<g transform="translate(430 120)"><rect x="0" y="50" width="150" height="80" fill="#e7e2d6"/><path d="M0 50 l30-22v22l30-22v22l30-22v22h60V50" fill="#cfc7b5"/><rect x="110" y="0" width="16" height="60" fill="#b9ae98"/><rect x="20" y="80" width="22" height="22" fill="#7fb2c9"/><rect x="56" y="80" width="22" height="22" fill="#7fb2c9"/><rect x="96" y="90" width="30" height="40" fill="#8a6a45"/><path d="M118 0 q10-20 30-14" stroke="#fff" stroke-width="8" fill="none" opacity=".7" stroke-linecap="round"/><text x="75" y="70" text-anchor="middle" font-family="Poppins" font-size="12" fill="#5a4a30">INDUSTRY</text></g>
+<path d="M0 260 Q200 230 320 250 T640 240 V440 H0z" fill="url(#f1)"/>
+<g stroke="#9ad66f" stroke-width="3" opacity=".7">${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${-40+i*50} 440 Q${60+i*30} 330 ${120+i*22} 268" fill="none"/>`).join('')}</g>
+<path d="M0 340 Q200 310 640 330 V440 H0z" fill="url(#f2)"/>
+<path d="M120 440 Q300 330 505 250" stroke="#d9c79b" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M120 440 Q300 330 505 250" stroke="#fff" stroke-width="2" stroke-dasharray="12 12" fill="none"/>
+<g transform="translate(270 300) rotate(-18)"><rect x="0" y="0" width="58" height="30" rx="4" fill="#e8891c"/><rect x="58" y="8" width="24" height="22" rx="3" fill="#c96f0f"/><rect x="64" y="11" width="12" height="9" fill="#cfe7f2"/><circle cx="14" cy="32" r="7" fill="#333"/><circle cx="66" cy="32" r="7" fill="#333"/><text x="29" y="20" text-anchor="middle" font-family="Poppins" font-size="10" fill="#fff" font-weight="700">DIRECT</text></g>
+<g transform="translate(40 190)"><rect x="0" y="30" width="80" height="50" fill="#c8443a"/><path d="M-8 32 L40 0 L88 32z" fill="#8f2b24"/><rect x="30" y="50" width="20" height="30" fill="#fff"/></g>
+<g transform="translate(70 360)">${[0,1,2,3,4,5].map(i=>`<g transform="translate(${i*34} ${i%2*6})"><path d="M10 40V10" stroke="#145a28" stroke-width="3"/><ellipse cx="4" cy="18" rx="8" ry="4" fill="#7cc95a" transform="rotate(-30 4 18)"/><ellipse cx="16" cy="12" rx="8" ry="4" fill="#7cc95a" transform="rotate(30 16 12)"/></g>`).join('')}</g>
+</svg>`;
+
+function intro(){R.innerHTML=`<div class="intro"><header class="top"><div class="logo">${LOGO}<div>DAPIRE<small>Digital Agriculture Product Inventory Report Environment</small></div></div></header>
+<section class="hero"><div><h1>Sell your harvest straight to the industry. No middleman.</h1><p class="mut" style="font-size:17px;margin-top:12px">Farmers list crops, stock and price. Companies and small or large-scale industries buy directly, post tenders and track orders.</p>
+<h2 style="margin-top:24px">Are you a seller or a buyer?</h2>
+<div class="roles"><button class="role" data-a="pick" data-v="farmer"><span class="ic">${ic('leaf',26)}</span><b>Seller (Farmer)</b><span class="mut">List produce, see industries that buy it, log equipment data</span><span class="btn s" style="justify-self:start">Continue →</span></button>
+<button class="role b" data-a="pick" data-v="buyer"><span class="ic">${ic('cart',26)}</span><b>Buyer (Company / Industry)</b><span class="mut">Buy fresh produce direct from farmers, post tenders</span><span class="btn s acc" style="justify-self:start">Continue →</span></button></div></div>
+<div>${SCENE}</div></section>
+<div class="trust"><span>${ic('shield')}Verified farmers and industries</span><span>${ic('rupee')}Better prices, no commission agents</span><span>${ic('chat')}Direct chat with buyers</span><span>${ic('truck')}Order tracking to delivery</span></div></div>`}
+
+const STATES=['Tamil Nadu','Karnataka','Kerala','Andhra Pradesh','Telangana','Maharashtra','Punjab','Uttar Pradesh','Other'];
+function register(){const f=regRole=='farmer';const p=S.profiles[regRole]||{};const crops=p.crops||[];
+R.innerHTML=`<div class="reg"><div class="row sp"><div class="logo">${LOGO}DAPIRE</div><button class="btn o s" data-a="back">← Change role</button></div>
+<div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+<h1 style="font-size:32px">${f?'Tell us about your farm':'Tell us about your company'}</h1><p class="mut">${f?'Buyers see these details on your listings. You can edit them later in Profile.':'Farmers see these details when you order or post a tender.'}</p>
+<form id="regf" class="card grid" style="margin-top:16px">
+${f?`<div class="grid g2"><div><label class="req" for="r_name">Full name</label><input id="r_name" name="name" required value="${esc(p.name)}"></div><div><label class="req" for="r_phone">Mobile number</label><input id="r_phone" name="phone" inputmode="tel" required pattern="[0-9 +]{10,14}" value="${esc(p.phone)}"></div>
+<div><label class="req" for="r_vil">Village</label><input id="r_vil" name="village" required value="${esc(p.village)}"></div><div><label class="req" for="r_dis">District</label><input id="r_dis" name="district" required value="${esc(p.district)}"></div>
+<div><label class="req" for="r_st">State</label><select id="r_st" name="state">${STATES.map(s=>`<option${p.state==s?' selected':''}>${s}</option>`).join('')}</select></div><div><label class="req" for="r_land">Land size (acres)</label><input id="r_land" name="land" type="number" min="0" step="0.1" required value="${esc(p.land)}"></div>
+<div><label for="r_irr">Irrigation</label><select id="r_irr" name="irr">${['Borewell','Canal','Drip','Rain-fed'].map(s=>`<option${p.irr==s?' selected':''}>${s}</option>`).join('')}</select></div><div><label for="r_lang">Preferred language</label><select id="r_lang" name="lang">${['Tamil','English','Hindi','Kannada','Telugu','Malayalam'].map(s=>`<option${p.lang==s?' selected':''}>${s}</option>`).join('')}</select></div>
+<div><label for="r_bank">Bank account / UPI ID</label><input id="r_bank" name="bank" value="${esc(p.bank)}" placeholder="name@upi"></div><div><label for="r_aad">Farmer ID (optional)</label><input id="r_aad" name="fid" value="${esc(p.fid)}"></div></div>`
+:`<div class="grid g2"><div><label class="req" for="r_org">Company / industry name</label><input id="r_org" name="org" required value="${esc(p.org)}"></div><div><label class="req" for="r_type">Type</label><select id="r_type" name="type">${['Company','Small-scale industry','Large-scale industry','Exporter','Retailer / Distributor'].map(s=>`<option${p.type==s?' selected':''}>${s}</option>`).join('')}</select></div>
+<div><label class="req" for="r_name">Contact person</label><input id="r_name" name="name" required value="${esc(p.name)}"></div><div><label class="req" for="r_phone">Mobile number</label><input id="r_phone" name="phone" inputmode="tel" required pattern="[0-9 +]{10,14}" value="${esc(p.phone)}"></div>
+<div><label class="req" for="r_city">City</label><input id="r_city" name="district" required value="${esc(p.district)}"></div><div><label class="req" for="r_st">State</label><select id="r_st" name="state">${STATES.map(s=>`<option${p.state==s?' selected':''}>${s}</option>`).join('')}</select></div>
+<div><label for="r_gst">GST number (optional)</label><input id="r_gst" name="gst" value="${esc(p.gst)}"></div><div><label for="r_vol">Monthly need (kg)</label><input id="r_vol" name="vol" type="number" min="0" value="${esc(p.vol)}"></div>
+<div style="grid-column:1/-1"><label for="r_addr">Delivery address</label><input id="r_addr" name="addr" value="${esc(p.addr)}"></div></div>`}
+<div><label>${f?'Crops you grow':'Crops you buy'}</label><div class="chips" id="cropchips">${Object.keys(CROPS).map(c=>`<button type="button" class="chip${crops.includes(c)?' on':''}" data-a="chip">${c}</button>`).join('')}</div></div>
+<div class="row sp"><button type="button" class="btn ghost" data-a="sample">Fill sample details</button><button class="btn${f?'':' acc'}">Continue to home →</button></div></form></div>`}
+
+const NAVF=[['home','Home','home'],['listings','My listings','list'],['industries','Industries & tenders','factory'],['orders','Orders received','box'],['earnings','Earnings','rupee'],['market','Market prices','chart'],['equipment','My equipment data','tractor'],['messages','Messages','chat'],['profile','Profile','user']];
+const NAVB=[['home','Browse produce','home'],['cart','Cart','cart'],['orders','My orders','truck'],['tender','Post a tender','gavel'],['market','Market prices','chart'],['messages','Messages','chat'],['profile','Profile','user']];
+function shell(body){const r=S.role,p=S.profiles[r]||{},nav=r=='farmer'?NAVF:NAVB;const nb={orders:r=='farmer'?S.orders.filter(o=>o.fid=='me'&&o.st==0).length:0,cart:r=='buyer'?S.cart.length:0,messages:0,listings:r=='farmer'?S.bids.filter(b=>b.st=='open').length:0};
+const nm=r=='farmer'?p.name:p.org;
+R.innerHTML=`<div class="app ${r}"><aside class="side" id="side"><div class="logo" style="padding:4px 8px 14px">${LOGO}<div>DAPIRE<small>${r=='farmer'?'Farmer':'Buyer'} account</small></div></div>
+<nav class="nav">${nav.map(([k,l,i])=>`<a data-a="go" data-v="${k}" class="${S.view==k?'on':''}" tabindex="0">${ic(i)}${l}${nb[k]?`<span class="n">${nb[k]}</span>`:''}</a>`).join('')}</nav>
+<div style="margin-top:auto;display:grid;gap:8px;padding-top:16px"><button class="btn ghost s" data-a="switch">${ic('swap')}Try the ${r=='farmer'?'buyer':'farmer'} side</button><button class="btn o s" data-a="logout">${ic('logout')}Log out</button></div></aside>
+<main class="main"><div class="bar"><button class="iconbtn menu" data-a="menu" aria-label="Menu">${ic('menu')}</button>
+<div class="search">${ic('search')}<input id="gq" placeholder="${r=='farmer'?'Search industries, crops or locations…':'Search produce, farmers or districts…'}" value="${esc(filt.q)}" aria-label="Search"></div>
+<button class="iconbtn" data-a="notes" aria-label="Notifications">${ic('bell')}${S.notes[r].length?`<span class="dot">${S.notes[r].length}</span>`:''}</button>
+<div class="me"><div class="av">${esc((nm||'?')[0])}</div><span><b>${esc(nm)}</b><br><span class="mut">${r=='farmer'?'Farmer':esc(p.type)}</span></span></div></div>${body}</main></div>`;
+const q=document.getElementById('gq');q.addEventListener('keydown',e=>{if(e.key=='Enter'){filt.q=q.value.trim();S.view=r=='farmer'?(S.view=='listings'?'listings':'industries'):'home';render();setTimeout(()=>document.getElementById('gq')?.focus(),0)}})}
+
+const spark=(a,col)=>{const mn=Math.min(...a),mx=Math.max(...a),pts=a.map((v,i)=>`${i*100/(a.length-1)},${36-(v-mn)/((mx-mn)||1)*30}`).join(' ');return`<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:60px"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/><polygon points="0,40 ${pts} 100,40" fill="${col}" opacity=".12"/></svg>`};
+const chg=a=>((a.at(-1)-a.at(-2))/a.at(-2)*100);
+const indRow=t=>`<div class="ind"><div class="fac">${ic('factory',26)}</div><div><b>${esc(t.org)}</b><div class="mut">${esc(t.type)} · ${esc(t.place)}</div><div class="mut">Wants <b>${esc(t.crop)}</b> · ${Number(t.qty).toLocaleString('en-IN')} kg · by ${esc(t.last)}</div></div><div style="text-align:right"><div class="price" style="font-size:17px">${inr(t.price)}/kg</div><button class="btn s" data-a="offer" data-v="${t.id}" style="margin-top:4px">Sell</button></div></div>`;
+const prodCard=(l,buyer)=>`<div class="prod">${art(l.crop)}<div class="bd"><div class="row sp"><b>${esc(l.crop)}</b><span class="tag${l.grade=='A'?'':' a'}">Grade ${esc(l.grade)}</span></div><div class="price">${inr(l.price)}<span class="mut"> /kg</span></div><div class="mut">${Number(l.qty).toLocaleString('en-IN')} kg · ${esc(fplace(l.fid))}</div>${buyer?`<div class="mut">by ${esc(fname(l.fid))} ★ ${FARMERS[l.fid]?.[2]||'New'}</div><div class="row" style="margin-top:auto"><button class="btn s acc" data-a="add" data-v="${l.id}">${ic('cart',16)}Add</button><button class="btn s o" data-a="bid" data-v="${l.id}">Bid</button></div>`:`<div class="mut">${esc(l.notes)}</div>`}</div></div>`;
+
+function fHome(){const p=S.profiles.farmer,mine=S.listings.filter(l=>l.fid=='me'),my=new Set([...(p.crops||[]),...mine.map(l=>l.crop)]);const rel=S.tenders.filter(t=>my.has(t.crop)).sort((a,b)=>b.price-a.price);const others=S.tenders.filter(t=>!my.has(t.crop));const open=S.bids.filter(b=>b.st=='open');
+return`<div class="banner"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">Vanakkam, ${esc(p.name.split(' ')[0])}</h1><p>${open.length} buyers are bidding on your produce, and ${rel.length} industries want crops you grow.</p><div class="row" style="margin-top:14px"><button class="btn" style="background:#fff;color:#145a28" data-a="go" data-v="industries">See industries</button><button class="btn o" style="border-color:#fff;color:#fff" data-a="go" data-v="equipment">Log equipment data</button></div></div>${SCENE.replace('class="scene"','style="width:100%;border-radius:14px"')}</div>
+<div class="lay"><div class="grid">
+<form class="card grid" id="postf"><div class="row sp"><h2>Post your product</h2><span class="tag">Reach buyers directly</span></div>
+<div class="grid g3"><div><label class="req" for="p_crop">Crop</label><select id="p_crop" name="crop">${Object.keys(CROPS).map(c=>`<option>${c}</option>`).join('')}</select></div><div><label class="req" for="p_qty">Quantity (kg)</label><input id="p_qty" name="qty" type="number" min="1" required placeholder="e.g. 500"></div><div><label class="req" for="p_price">Price (₹/kg)</label><input id="p_price" name="price" type="number" min="0.5" step="0.5" required placeholder="e.g. 22"></div></div>
+<div class="grid g3"><div><label class="req" for="p_grade">Quality</label><select id="p_grade" name="grade"><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option></select></div><div style="grid-column:span 2"><label for="p_notes">Details</label><input id="p_notes" name="notes" placeholder="Variety, harvest date, packing…"></div></div>
+<div class="row sp"><span class="mut" id="p_hint">Market price will show here</span><button class="btn">${ic('plus')}Post listing</button></div></form>
+<div class="card"><div class="row sp"><h2>Live bids on your produce</h2><a class="mut" data-a="go" data-v="listings" style="cursor:pointer">View all →</a></div>${open.length?open.map(bidRow).join(''):'<div class="empty">No open bids right now.</div>'}</div>
+<div class="card"><div class="row sp"><h2>Featured listings near you</h2></div><div class="pgrid" style="margin-top:12px">${S.listings.filter(l=>l.fid!='me').slice(0,4).map(l=>prodCard(l)).join('')}</div></div>
+</div><div class="grid">
+<div class="card"><h2>Industries where you can sell</h2><p class="mut" style="margin:4px 0 6px">Matched to the crops you grow, best price first</p>${rel.map(indRow).join('')||'<div class="empty">No matching tenders yet.</div>'}${others.length?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Other industries (${others.length})</summary>${others.map(indRow).join('')}</details>`:''}</div>
+<div class="card"><div class="row sp"><h2>Market trends</h2><a class="mut" data-a="go" data-v="market" style="cursor:pointer">Details →</a></div>${Object.entries(S.market).slice(0,3).map(([c,a])=>`<div class="row sp" style="margin-top:8px"><b>${c}</b><span><b>${inr(a.at(-1))}</b> <span class="${chg(a)>=0?'up':'dn'}">${chg(a)>=0?'▲':'▼'}${Math.abs(chg(a)).toFixed(1)}%</span></span></div>${spark(a,chg(a)>=0?'var(--g)':'var(--red)')}`).join('')}</div>
+</div></div>`}
+const bidRow=b=>{const l=S.listings.find(x=>x.id==b.lid);if(!l)return'';const up=b.price>=l.price;return`<div class="ind"><div style="width:56px;height:56px;border-radius:14px;overflow:hidden">${art(l.crop)}</div><div><b>${esc(b.org)}</b><div class="mut">${esc(l.crop)} · ${Number(b.qty).toLocaleString('en-IN')} kg · your price ${inr(l.price)}</div></div><div style="text-align:right"><div class="price" style="font-size:17px">${inr(b.price)}/kg</div><span class="${up?'up':'dn'}" style="font-size:13px">${up?'above':'below'} your price</span>${b.st=='open'?`<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn s" data-a="acceptbid" data-v="${b.id}">Accept</button><button class="btn s o" data-a="rejbid" data-v="${b.id}" aria-label="Decline">${ic('x',16)}</button></div>`:`<span class="tag${b.st=='accepted'?'':' r'}">${b.st}</span>`}</div></div>`};
+
+function fListings(){const mine=S.listings.filter(l=>l.fid=='me'&&(!filt.q||l.crop.toLowerCase().includes(filt.q.toLowerCase())));return`<div class="row sp"><h1 style="font-size:32px">My listings</h1><button class="btn" data-a="go" data-v="home">${ic('plus')}New listing</button></div>
+<div class="card scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Crop</th><th class="n">Stock (kg)</th><th class="n">Price/kg</th><th>Quality</th><th>Posted</th><th class="n">Bids</th><th></th></tr></thead><tbody>${mine.map(l=>`<tr><td><b>${esc(l.crop)}</b><div class="mut">${esc(l.notes)}</div></td><td class="n"><input type="number" min="0" value="${l.qty}" data-e="qty" data-v="${l.id}" style="width:100px;min-height:36px" aria-label="Stock"></td><td class="n"><input type="number" min="0" step="0.5" value="${l.price}" data-e="price" data-v="${l.id}" style="width:90px;min-height:36px" aria-label="Price"></td><td>Grade ${esc(l.grade)}</td><td>${esc(l.date)}</td><td class="n">${S.bids.filter(b=>b.lid==l.id&&b.st=='open').length}</td><td><button class="btn s o" data-a="dellist" data-v="${l.id}">Remove</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No listings yet. Post one from Home.</td></tr>'}</tbody></table></div>
+<div class="card" style="margin-top:16px"><h2>All bids</h2>${S.bids.map(bidRow).join('')||'<div class="empty">No bids yet.</div>'}</div>`}
+
+function fIndustries(){const crops=['All',...new Set(S.tenders.map(t=>t.crop))];let ts=S.tenders.filter(t=>(filt.crop=='All'||t.crop==filt.crop)&&(!filt.q||(t.org+t.crop+t.place).toLowerCase().includes(filt.q.toLowerCase())));ts.sort((a,b)=>filt.sort=='high'?b.price-a.price:filt.sort=='low'?a.price-b.price:a.last.localeCompare(b.last));
+return`<div class="banner"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">Find the best market for your produce</h1><p>Check tender prices, compare industries and sell directly — no commission agent in between.</p></div></div>
+<div class="row sp"><div class="chips">${crops.map(c=>`<button class="chip${filt.crop==c?' on':''}" data-a="fcrop" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><label for="srt" class="mut" style="margin:0">Sort</label><select id="srt" data-e="sort" style="width:auto">${[['high','Highest price'],['low','Lowest price'],['date','Closing soonest']].map(([v,l])=>`<option value="${v}"${filt.sort==v?' selected':''}>${l}</option>`).join('')}</select></div></div>
+${filt.q?`<p class="mut">Results for “${esc(filt.q)}” <button class="btn s o" data-a="clearq">Clear</button></p>`:''}
+${cmp.length?`<div class="card row sp" style="margin-top:12px;background:var(--g2)"><span><b>${cmp.length}</b> selected to compare</span><div class="row"><button class="btn s" data-a="docmp"${cmp.length<2?' disabled':''}>Compare now</button><button class="btn s o" data-a="clrcmp">Clear</button></div></div>`:''}
+<div class="grid g2" style="margin-top:14px">${ts.map(t=>{const m=S.market[t.crop];return`<div class="card grid" style="grid-template-columns:72px minmax(0,1fr);gap:14px"><div class="fac" style="width:72px;height:72px">${ic('factory',34)}</div><div class="grid" style="gap:6px"><div class="row sp"><b>${esc(t.org)}</b>${t.mine?'<span class="tag a">Your tender</span>':`<span class="mut">★ ${t.rating}</span>`}</div><div class="mut">${esc(t.type)} · ${esc(t.place)}</div>
+<div class="grid g2" style="background:var(--g2);border-radius:12px;padding:10px;gap:6px"><div><span class="mut">Tender (${esc(t.crop)})</span><div class="price">${inr(t.price)}/kg</div></div><div><span class="mut">Last date</span><div><b>${esc(t.last)}</b></div><span class="mut">${Number(t.qty).toLocaleString('en-IN')} kg</span></div></div>
+${m?`<div class="mut">Market avg ${inr(m.at(-1))} — this tender is <b class="${t.price>=m.at(-1)?'up':'dn'}">${t.price>=m.at(-1)?'+':''}${(t.price-m.at(-1)).toFixed(2)}</b>/kg</div>`:''}
+<div class="row"><button class="btn s ${cmp.includes(t.id)?'':'o'}" data-a="cmp" data-v="${t.id}">${cmp.includes(t.id)?ic('check',16)+'Added':'Compare'}</button><button class="btn s" data-a="offer" data-v="${t.id}">Make offer →</button></div></div></div>`}).join('')||'<div class="empty">No tenders match.</div>'}</div>`}
+
+function orderCard(o,farmer){return`<div class="card" style="margin-top:12px"><div class="row sp"><div><b>${esc(o.id)}</b> · ${esc(o.crop)} · ${Number(o.qty).toLocaleString('en-IN')} kg</div><span class="price" style="font-size:17px">${inr(o.qty*o.price)}</span></div><div class="mut">${farmer?'Buyer: '+esc(o.buyer):'Farmer: '+esc(fname(o.fid))+' · '+esc(fplace(o.fid))} · ${esc(o.date)} · ${esc(o.pay)} · ${inr(o.price)}/kg</div>
+<div class="track">${STAT.map((s,i)=>`<div class="${i<=o.st?'on':''}"><b></b>${s}</div>`).join('')}</div>
+<div class="row" style="margin-top:10px;justify-content:flex-end">${farmer&&o.st<4?`<button class="btn s" data-a="adv" data-v="${o.id}">Mark as ${STAT[o.st+1]}</button>`:''}${!farmer&&o.st==4&&!o.rated?`<span class="mut">Rate farmer:</span>${[1,2,3,4,5].map(n=>`<button class="btn s ghost" data-a="rate" data-v="${o.id}" data-n="${n}" aria-label="${n} stars">${n}★</button>`).join('')}`:''}${o.rated?`<span class="tag">Rated ${o.rated}★</span>`:''}</div></div>`}
+function fOrders(){const os=S.orders.filter(o=>o.fid=='me');return`<h1 style="font-size:32px">Orders received</h1><p class="mut">Move each order forward as you pack and dispatch it. The buyer sees the same tracker.</p>${os.map(o=>orderCard(o,1)).join('')||'<div class="empty">No orders yet.</div>'}`}
+function fEarnings(){const os=S.orders.filter(o=>o.fid=='me'),paid=os.filter(o=>o.st==4),pend=os.filter(o=>o.st<4);const sum=a=>a.reduce((s,o)=>s+o.qty*o.price,0);const by={};paid.forEach(o=>{const m=o.date.slice(0,7);by[m]=(by[m]||0)+o.qty*o.price});const mx=Math.max(...Object.values(by),1);
+return`<h1 style="font-size:32px">Earnings and payments</h1><div class="grid g3" style="margin-top:14px"><div class="card stat"><span class="mut">Received</span><b class="up">${inr(sum(paid))}</b><span class="mut">${paid.length} orders delivered</span></div><div class="card stat"><span class="mut">Pending</span><b style="color:var(--acc)">${inr(sum(pend))}</b><span class="mut">${pend.length} orders in progress</span></div><div class="card stat"><span class="mut">Saved vs. agent commission (est. 8%)</span><b>${inr(Math.round(sum(paid)*.08))}</b><span class="mut">Kept by selling direct</span></div></div>
+<div class="card" style="margin-top:16px"><h2>Received by month</h2>${Object.entries(by).sort().map(([m,v])=>`<div class="hb"><span>${m}</span><div><i style="width:${v/mx*100}%"></i></div><b style="text-align:right">${inr(v)}</b></div>`).join('')}</div>
+<div class="card scroll" style="margin-top:16px"><h2>Payment history</h2><table class="stack"><thead><tr><th>Order</th><th>Buyer</th><th>Date</th><th>Method</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>${os.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.buyer)}</td><td>${esc(o.date)}</td><td>${esc(o.pay)}</td><td class="n">${inr(o.qty*o.price)}</td><td><span class="tag${o.st==4?'':' a'}">${o.st==4?'Paid':'Pending'}</span></td></tr>`).join('')}</tbody></table></div>`}
+function market(){return`<h1 style="font-size:32px">Market prices</h1><p class="mut">Average mandi price, last 7 weeks (sample data)</p><div class="grid g3" style="margin-top:14px">${Object.entries(S.market).map(([c,a])=>`<div class="card"><div class="row sp"><b>${c}</b><span class="${chg(a)>=0?'up':'dn'}">${chg(a)>=0?'▲':'▼'} ${Math.abs(chg(a)).toFixed(1)}%</span></div><div class="price">${inr(a.at(-1))}<span class="mut">/kg</span></div>${spark(a,chg(a)>=0?'var(--g)':'var(--red)')}<div class="mut">7-week range ${inr(Math.min(...a))} – ${inr(Math.max(...a))}</div></div>`).join('')}</div>`}
+
+function fEquipment(){return`<div class="banner"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">Your farm equipment data</h1><p>Record readings from tractors, pumps and sensors. Buyers trust listings backed by farm records.</p></div></div>
+<div class="lay"><div class="grid"><div class="grid g2">${S.devices.map(d=>`<div class="card dev"><div class="row sp"><div><b>${esc(d.name)}</b><div class="mut">${esc(d.type)} · ${d.on?'<span class="up">Active</span>':'Idle'}</div></div><button class="sw${d.on?' on':''}" data-a="tog" data-v="${d.id}" aria-label="Toggle ${esc(d.name)}" aria-pressed="${d.on}"></button></div><div class="kv">${Object.entries(d.data).map(([k,v])=>`<div><span class="mut">${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`).join('')}</div>
+<div class="card scroll"><h2>Reading log</h2><table class="stack"><thead><tr><th>Date</th><th>Equipment</th><th>Reading</th><th>Value</th><th>Note</th></tr></thead><tbody>${S.logs.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(S.devices.find(d=>d.id==l.d)?.name)}</td><td>${esc(l.k)}</td><td><b>${esc(l.v)}</b></td><td>${esc(l.n)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="grid"><form class="card grid" id="logf"><h2>Add a reading</h2><div><label class="req" for="l_d">Equipment</label><select id="l_d" name="d">${S.devices.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div>
+<div><label class="req" for="l_k">Reading</label><select id="l_k" name="k">${['Hours run','Fuel','Battery','Soil moisture','Soil pH','NPK level','Water used','Water flow','Temperature','Humidity','Area covered','Service done'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+<div class="grid g2"><div><label class="req" for="l_v">Value</label><input id="l_v" name="v" required placeholder="e.g. 6"></div><div><label for="l_u">Unit</label><input id="l_u" name="u" placeholder="h, %, L, acres"></div></div>
+<div><label for="l_date">Date</label><input id="l_date" name="date" type="date" value="${today()}"></div><div><label for="l_n">Note</label><input id="l_n" name="n" placeholder="Optional"></div><button class="btn">Save reading</button></form>
+<form class="card grid" id="devf"><h2>Add equipment</h2><div><label class="req" for="e_n">Name / model</label><input id="e_n" name="name" required placeholder="e.g. Swaraj 744 Tractor"></div><div><label for="e_t">Type</label><select id="e_t" name="type">${['Tractor','Water pump','Soil sensor','Weather station','Sprayer','Harvester','Drip controller'].map(x=>`<option>${x}</option>`).join('')}</select></div><button class="btn o">${ic('plus')}Add equipment</button></form></div></div>`}
+
+function messages(){const th=S.threads[S.role];if(!curThread||!th.find(t=>t.id==curThread))curThread=th[0]?.id;const c=th.find(t=>t.id==curThread);
+return`<h1 style="font-size:32px">Messages</h1><p class="mut">Talk directly with ${S.role=='farmer'?'buyers':'farmers'} — no mediator.</p><div class="card msgs" style="margin-top:14px"><div>${th.map(t=>`<div class="th${t.id==curThread?' on':''}" data-a="thread" data-v="${t.id}" tabindex="0"><b>${esc(t.w)}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.m.at(-1)?.[1]||'')}</div></div>`).join('')||'<div class="empty">No conversations.</div>'}</div>
+<div class="chat">${c?`<div style="padding:12px 16px;border-bottom:1px solid var(--line)"><b>${esc(c.w)}</b></div><div class="log" id="log">${c.m.map(([f,t])=>`<div class="bub${f=='m'?' me':''}">${esc(t)}</div>`).join('')}</div><form id="msgf" class="row" style="padding:12px;flex-wrap:nowrap"><input name="t" placeholder="Type a message…" aria-label="Message" required><button class="btn">Send</button></form>`:'<div class="empty">Pick a conversation.</div>'}</div></div>`}
+
+function profile(){const r=S.role,p=S.profiles[r];const rows=r=='farmer'?[['Name',p.name],['Mobile',p.phone],['Village',p.village],['District',p.district],['State',p.state],['Land',p.land+' acres'],['Irrigation',p.irr],['Language',p.lang],['Payment',p.bank]]:[['Company',p.org],['Type',p.type],['Contact',p.name],['Mobile',p.phone],['City',p.district],['State',p.state],['GST',p.gst],['Monthly need',(p.vol||0)+' kg'],['Address',p.addr]];
+return`<div class="row sp"><h1 style="font-size:32px">Profile</h1><button class="btn o" data-a="edit">Edit details</button></div><div class="grid g2" style="margin-top:14px"><div class="card"><table><tbody>${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table></div>
+<div class="card"><h2>${r=='farmer'?'Crops you grow':'Crops you buy'}</h2><div class="chips" style="margin-top:10px">${(p.crops||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')||'<span class="mut">None chosen</span>'}</div><h2 style="margin-top:20px">Ratings</h2><p><span class="price">4.7 ★</span> <span class="mut">from ${r=='farmer'?'12 buyers':'9 farmers'}</span></p>${(r=='farmer'?S.orders.filter(o=>o.fid=='me'&&o.rated):[]).map(o=>`<div class="mut">${esc(o.buyer)} rated ${o.rated}★ for ${esc(o.id)}</div>`).join('')}</div></div>`}
+
+function bHome(){const p=S.profiles.buyer;let ls=S.listings.filter(l=>(filt.crop=='All'||l.crop==filt.crop)&&(!filt.q||(l.crop+fname(l.fid)+fplace(l.fid)).toLowerCase().includes(filt.q.toLowerCase())));ls.sort((a,b)=>filt.sort=='high'?b.price-a.price:filt.sort=='low'?a.price-b.price:b.date.localeCompare(a.date));
+return`<div class="banner"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">Fresh produce, direct from the farm</h1><p>${S.listings.length} listings from verified farmers. Buy at farm-gate prices or post a tender for bulk needs.</p><div class="row" style="margin-top:14px"><button class="btn" style="background:#fff;color:#7a3f05" data-a="go" data-v="tender">${ic('gavel')}Post a tender</button></div></div></div>
+<div class="row sp"><div class="chips">${['All',...Object.keys(CROPS)].map(c=>`<button class="chip${filt.crop==c?' on':''}" data-a="fcrop" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><label for="srt" class="mut" style="margin:0">Sort</label><select id="srt" data-e="sort" style="width:auto">${[['new','Newest'],['low','Lowest price'],['high','Highest price']].map(([v,l])=>`<option value="${v}"${filt.sort==v?' selected':''}>${l}</option>`).join('')}</select></div></div>
+${filt.q?`<p class="mut">Results for “${esc(filt.q)}” <button class="btn s o" data-a="clearq">Clear</button></p>`:''}
+<div class="pgrid" style="margin-top:14px">${ls.map(l=>prodCard(l,1)).join('')||'<div class="empty">No produce matches.</div>'}</div>`}
+function bCart(){const p=S.profiles.buyer;const items=S.cart.map(c=>({...c,l:S.listings.find(l=>l.id==c.lid)})).filter(c=>c.l);const tot=items.reduce((s,c)=>s+c.qty*c.l.price,0);
+return`<h1 style="font-size:32px">Cart and checkout</h1><div class="lay" style="margin-top:14px"><div class="card scroll"><table class="stack"><thead><tr><th>Produce</th><th>Farmer</th><th class="n">Qty (kg)</th><th class="n">Price/kg</th><th class="n">Total</th><th></th></tr></thead><tbody>${items.map(c=>`<tr><td><b>${esc(c.l.crop)}</b></td><td>${esc(fname(c.l.fid))}</td><td class="n"><input type="number" min="1" max="${c.l.qty}" value="${c.qty}" data-e="cqty" data-v="${c.lid}" style="width:100px;min-height:36px" aria-label="Quantity"></td><td class="n">${inr(c.l.price)}</td><td class="n"><b>${inr(c.qty*c.l.price)}</b></td><td><button class="btn s o" data-a="rmcart" data-v="${c.lid}">Remove</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Your cart is empty. Browse produce to add some.</td></tr>'}</tbody></table></div>
+<form class="card grid" id="payf"><h2>Checkout</h2><div class="row sp"><span>Order total</span><span class="price">${inr(tot)}</span></div><div class="row sp mut"><span>Agent commission</span><span>₹0</span></div>
+<div><label for="c_addr" class="req">Delivery address</label><input id="c_addr" name="addr" required value="${esc(p.addr||p.district)}"></div><div><label for="c_pay">Payment</label><select id="c_pay" name="pay"><option>UPI</option><option>Bank transfer</option><option>Pay on delivery</option></select></div><button class="btn acc"${items.length?'':' disabled'}>Place order</button><p class="note">Prototype: no real payment is taken.</p></form></div>`}
+function bOrders(){const os=S.orders.filter(o=>o.mine);return`<h1 style="font-size:32px">My orders</h1><p class="mut">Track each order from placement to delivery.</p>${os.map(o=>orderCard(o,0)).join('')||'<div class="empty">No orders yet. Add produce to your cart to place one.</div>'}`}
+function bTender(){const mine=S.tenders.filter(t=>t.mine);return`<h1 style="font-size:32px">Post a tender</h1><p class="mut">Farmers growing this crop see your tender under “Industries where you can sell”.</p><div class="lay" style="margin-top:14px"><form class="card grid" id="tenf"><div class="grid g2"><div><label class="req" for="t_crop">Crop</label><select id="t_crop" name="crop">${Object.keys(CROPS).map(c=>`<option>${c}</option>`).join('')}</select></div><div><label class="req" for="t_price">Offer price (₹/kg)</label><input id="t_price" name="price" type="number" step="0.25" min="0.5" required></div><div><label class="req" for="t_qty">Quantity needed (kg)</label><input id="t_qty" name="qty" type="number" min="1" required></div><div><label class="req" for="t_last">Last date</label><input id="t_last" name="last" type="date" required value="${new Date(Date.now()+12096e5).toISOString().slice(0,10)}"></div></div><button class="btn acc">${ic('gavel')}Publish tender</button></form>
+<div class="card"><h2>Your tenders</h2>${mine.map(t=>`<div class="ind" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(t.crop)}</b><div class="mut">${Number(t.qty).toLocaleString('en-IN')} kg · until ${esc(t.last)}</div></div><b>${inr(t.price)}/kg</b></div>`).join('')||'<div class="empty">None posted yet.</div>'}</div></div>`}
+
+function render(){M.classList.remove('on');if(!S.role||!S.profiles[S.role]){if(regRole)register();else intro();return}
+const v=S.view,f=S.role=='farmer';const map=f?{home:fHome,listings:fListings,industries:fIndustries,orders:fOrders,earnings:fEarnings,market,equipment:fEquipment,messages,profile}:{home:bHome,cart:bCart,orders:bOrders,tender:bTender,market,messages,profile};
+shell((map[v]||map.home)());const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight;
+const pc=document.getElementById('p_crop');if(pc){const h=()=>{const a=S.market[pc.value];document.getElementById('p_hint').innerHTML=a?`Market avg for ${esc(pc.value)}: <b>${inr(a.at(-1))}/kg</b>`:'No market data for this crop';};pc.onchange=h;h()}save()}
+const go=v=>{S.view=v;filt={crop:'All',sort:S.role=='buyer'?'new':'high',q:''};render();scrollTo(0,0)};
+const SAMPLE={farmer:{name:'Ramar Pandian',phone:'98430 12345',village:'Melur',district:'Madurai',state:'Tamil Nadu',land:'4.5',irr:'Drip',lang:'Tamil',bank:'ramar@upi',fid:'',crops:['Banana','Groundnut','Paddy (Rice)']},buyer:{org:'Green Foods Processing Ltd.',type:'Company',name:'Priya Nair',phone:'94440 55667',district:'Madurai',state:'Tamil Nadu',gst:'33ABCDE1234F1Z5',vol:'20000',addr:'Plot 12, SIDCO Estate, Kappalur, Madurai',crops:['Maize','Paddy (Rice)','Tomato']}};
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+if(a=='close'||e.target==M){M.classList.remove('on');return}
+if(a=='pick'){regRole=v;if(S.profiles[v]){S.role=v;S.view='home'}render();scrollTo(0,0)}
+else if(a=='back'){regRole=null;render()}
+else if(a=='chip')el.classList.toggle('on');
+else if(a=='sample'){const s=SAMPLE[regRole],fm=document.getElementById('regf');for(const[k,val]of Object.entries(s)){if(fm.elements[k])fm.elements[k].value=val}document.querySelectorAll('#cropchips .chip').forEach(c=>c.classList.toggle('on',s.crops.includes(c.textContent)))}
+else if(a=='go'){go(v);document.getElementById('side')?.classList.remove('open')}
+else if(a=='menu')document.getElementById('side').classList.toggle('open');
+else if(a=='switch'){const n=S.role=='farmer'?'buyer':'farmer';if(S.profiles[n]){S.role=n;go('home')}else{S.role=null;regRole=n;render()}}
+else if(a=='logout'){S.role=null;regRole=null;render()}
+else if(a=='edit'){regRole=S.role;S.role=null;render()}
+else if(a=='notes'){const n=S.notes[S.role];modal(`<h2>Notifications</h2>${n.map(t=>`<div class="ind" style="grid-template-columns:auto minmax(0,1fr)">${ic('bell')}<span>${esc(t)}</span></div>`).join('')||'<div class="empty">You are all caught up.</div>'}${n.length?'<button class="btn s o" data-a="clrnotes" style="margin-top:8px">Mark all read</button>':''}`)}
+else if(a=='clrnotes'){S.notes[S.role]=[];render()}
+else if(a=='fcrop'){filt.crop=v;render()}
+else if(a=='clearq'){filt.q='';render()}
+else if(a=='cmp'){cmp=cmp.includes(v)?cmp.filter(x=>x!=v):[...cmp,v].slice(-3);render()}
+else if(a=='clrcmp'){cmp=[];render()}
+else if(a=='docmp'){const ts=cmp.map(id=>S.tenders.find(t=>t.id==id)).filter(Boolean);const best=Math.max(...ts.map(t=>t.price));modal(`<h2>Compare industries</h2><div class="scroll" style="margin-top:10px"><table><thead><tr><th></th>${ts.map(t=>`<th>${esc(t.org)}</th>`).join('')}</tr></thead><tbody>${[['Type',t=>esc(t.type)],['Location',t=>esc(t.place)],['Crop',t=>esc(t.crop)],['Price/kg',t=>`<b class="${t.price==best?'up':''}">${inr(t.price)}</b>`],['Quantity',t=>Number(t.qty).toLocaleString('en-IN')+' kg'],['Last date',t=>esc(t.last)],['Rating',t=>t.rating?t.rating+' ★':'—'],['',t=>`<button class="btn s" data-a="offer" data-v="${t.id}">Make offer</button>`]].map(([k,f])=>`<tr><th>${k}</th>${ts.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
+else if(a=='offer'){const t=S.tenders.find(x=>x.id==v);modal(`<h2>Offer to ${esc(t.org)}</h2><p class="mut">${esc(t.crop)} tender at ${inr(t.price)}/kg, closing ${esc(t.last)}</p><form id="offf" class="grid" data-v="${t.id}"><div class="grid g2"><div><label class="req" for="o_q">Quantity (kg)</label><input id="o_q" name="q" type="number" min="1" required value="${Math.min(1000,t.qty)}"></div><div><label class="req" for="o_p">Your price (₹/kg)</label><input id="o_p" name="p" type="number" step="0.25" required value="${t.price}"></div></div><div><label for="o_m">Message</label><input id="o_m" name="m" placeholder="Harvest date, quality, transport…"></div><button class="btn">Send offer</button></form>`)}
+else if(a=='acceptbid'){const b=S.bids.find(x=>x.id==v),l=S.listings.find(x=>x.id==b.lid);b.st='accepted';S.orders.unshift({id:'OD'+(1042+S.orders.length),crop:l.crop,qty:Math.min(b.qty,l.qty),price:b.price,buyer:b.org,fid:'me',st:1,date:today(),pay:'UPI'});l.qty=Math.max(0,l.qty-b.qty);toast('Bid accepted — order created');render()}
+else if(a=='rejbid'){S.bids.find(x=>x.id==v).st='declined';render()}
+else if(a=='dellist'){S.listings=S.listings.filter(l=>l.id!=v);toast('Listing removed');render()}
+else if(a=='adv'){const o=S.orders.find(x=>x.id==v);o.st++;if(o.mine)S.notes.buyer.unshift(`${o.id} is now ${STAT[o.st]}`);toast(`${o.id}: ${STAT[o.st]}`);render()}
+else if(a=='tog'){const d=S.devices.find(x=>x.id==v);d.on=!d.on;render()}
+else if(a=='thread'){curThread=v;render()}
+else if(a=='add'){const l=S.listings.find(x=>x.id==v);const c=S.cart.find(x=>x.lid==v);if(c)c.qty=Math.min(l.qty,c.qty+100);else S.cart.push({lid:v,qty:Math.min(100,l.qty)});toast(`${l.crop} added to cart`);render()}
+else if(a=='rmcart'){S.cart=S.cart.filter(c=>c.lid!=v);render()}
+else if(a=='bid'){const l=S.listings.find(x=>x.id==v);modal(`<h2>Bid on ${esc(l.crop)}</h2><p class="mut">${esc(fname(l.fid))} asks ${inr(l.price)}/kg · ${Number(l.qty).toLocaleString('en-IN')} kg available</p><form id="bidf" class="grid g2" data-v="${l.id}"><div><label class="req" for="b_p">Your price (₹/kg)</label><input id="b_p" name="p" type="number" step="0.25" required value="${l.price}"></div><div><label class="req" for="b_q">Quantity (kg)</label><input id="b_q" name="q" type="number" min="1" max="${l.qty}" required value="${Math.min(500,l.qty)}"></div><button class="btn acc" style="grid-column:1/-1">Place bid</button></form>`)}
+else if(a=='rate'){const o=S.orders.find(x=>x.id==v);o.rated=+el.dataset.n;toast('Thanks for rating');render()}});
+M.addEventListener('click',e=>{if(e.target==M)M.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')M.classList.remove('on');if(e.key=='Enter'&&e.target.matches('.nav a,.th'))e.target.click()});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.e,v=t.dataset.v;if(!k)return;
+if(k=='sort'){filt.sort=t.value;render()}
+else if(k=='qty'||k=='price'){const l=S.listings.find(x=>x.id==v);l[k]=Math.max(0,+t.value||0);toast('Listing updated');save()}
+else if(k=='cqty'){const c=S.cart.find(x=>x.lid==v),l=S.listings.find(x=>x.id==v);c.qty=Math.max(1,Math.min(l.qty,+t.value||1));render()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id=='regf'){d.crops=[...f.querySelectorAll('.chip.on')].map(c=>c.textContent);S.profiles[regRole]=d;S.role=regRole;regRole=null;S.view='home';toast('Welcome to DAPIRE');render();scrollTo(0,0)}
+else if(f.id=='postf'){S.listings.unshift({id:'m'+uid(),crop:d.crop,qty:+d.qty,price:+d.price,grade:d.grade,fid:'me',date:today(),notes:d.notes});S.notes.buyer.unshift(`${S.profiles.farmer.name} listed ${d.qty} kg ${d.crop}`);toast('Listing posted — buyers can see it now');render()}
+else if(f.id=='offf'){const t=S.tenders.find(x=>x.id==f.dataset.v);let th=S.threads.farmer.find(x=>x.w==t.org);if(!th){th={id:'c'+uid(),w:t.org,m:[]};S.threads.farmer.unshift(th)}th.m.push(['m',`Offer: ${d.q} kg ${t.crop} at ₹${d.p}/kg. ${d.m||''}`.trim()]);curThread=th.id;toast('Offer sent to '+t.org);render()}
+else if(f.id=='logf'){const dv=S.devices.find(x=>x.id==d.d),val=(d.v+' '+(d.u||'')).trim();S.logs.unshift({d:d.d,date:d.date||today(),k:d.k,v:val,n:d.n});dv.data[d.k]=val;toast('Reading saved');render()}
+else if(f.id=='devf'){S.devices.push({id:'d'+uid(),name:d.name,type:d.type,on:false,data:{'Status':'New'}});toast('Equipment added');render()}
+else if(f.id=='msgf'){const th=S.threads[S.role].find(x=>x.id==curThread);th.m.push(['m',d.t]);render();setTimeout(()=>document.querySelector('#msgf input')?.focus(),0)}
+else if(f.id=='payf'){const b=S.profiles.buyer;S.cart.forEach(c=>{const l=S.listings.find(x=>x.id==c.lid);if(!l)return;const o={id:'OD'+(1042+S.orders.length),crop:l.crop,qty:c.qty,price:l.price,buyer:b.org,fid:l.fid,st:0,date:today(),pay:d.pay,mine:1};S.orders.unshift(o);l.qty-=c.qty;if(l.fid=='me')S.notes.farmer.unshift(`New order ${o.id} from ${b.org}`)});S.cart=[];toast('Order placed');go('orders')}
+else if(f.id=='bidf'){const l=S.listings.find(x=>x.id==f.dataset.v);S.bids.push({id:'b'+uid(),lid:l.id,org:S.profiles.buyer.org,price:+d.p,qty:+d.q,st:'open'});if(l.fid=='me')S.notes.farmer.unshift(`New bid ₹${d.p}/kg on your ${l.crop}`);toast('Bid placed — the farmer will be notified');render()}
+else if(f.id=='tenf'){const b=S.profiles.buyer;S.tenders.unshift({id:'t'+uid(),org:b.org,type:b.type,place:b.district+', '+b.state,crop:d.crop,price:+d.price,qty:+d.qty,last:d.last,rating:0,mine:1});S.notes.farmer.unshift(`${b.org} posted a ${d.crop} tender at ₹${d.price}/kg`);toast('Tender published');render()}});
+render();
+}
+</script>
+</body>
+</html>
